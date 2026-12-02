@@ -4,7 +4,25 @@ const {
   safeParameters,
   analyticsExcluded,
   track,
+  looksAutomated,
 } = require("../.test-build/services/analytics.js");
+test("scripted browsers are excluded; real phones and desktops are not", () => {
+  const iphone =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+  const mac =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36";
+  // Observed fakes.
+  assert.equal(looksAutomated({ userAgent: iphone, screenWidth: 480, screenHeight: 720 }), true);
+  assert.equal(looksAutomated({ userAgent: mac, screenWidth: 800, screenHeight: 600 }), true);
+  assert.equal(looksAutomated({ userAgent: mac, webdriver: true, screenWidth: 1920, screenHeight: 1080 }), true);
+  assert.equal(looksAutomated({ userAgent: mac.replace("Chrome/", "HeadlessChrome/") }), true);
+  assert.equal(looksAutomated({ userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1)" }), true);
+  // Real visitors.
+  assert.equal(looksAutomated({ userAgent: iphone, screenWidth: 393, screenHeight: 852 }), false);
+  assert.equal(looksAutomated({ userAgent: iphone, screenWidth: 440, screenHeight: 956 }), false);
+  assert.equal(looksAutomated({ userAgent: mac, webdriver: false, screenWidth: 1920, screenHeight: 1080 }), false);
+  assert.equal(looksAutomated({}), false);
+});
 test("analytics drops unknown keys, email addresses, URLs and private values", () => {
   assert.deepEqual(
     safeParameters({

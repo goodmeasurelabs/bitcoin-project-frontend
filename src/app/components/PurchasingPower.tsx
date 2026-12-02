@@ -395,7 +395,8 @@ export default function PurchasingPower({
           <Link href="/daily">The Daily Bitcoin</Link>
           <a href="#how-it-works">How it works</a>
           <Link href="/price" className="nav-price">
-            Price chart <ArrowUpRight size={14} />
+            {rate ? `1 BTC = ${usd(rate)}` : "Price chart"}{" "}
+            <ArrowUpRight size={14} />
           </Link>
         </nav>
         <button
