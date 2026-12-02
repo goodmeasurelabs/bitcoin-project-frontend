@@ -58,8 +58,45 @@ export function safeParameters(parameters: EventParameters) {
   }
   return safe;
 }
+export type BrowserSignals = {
+  userAgent?: string;
+  webdriver?: boolean;
+  screenWidth?: number;
+  screenHeight?: number;
+};
+// Scripted browsers produced every traffic "spike" to date. These are the
+// signals they actually showed: automation flags, crawler user agents,
+// 800x600 default screens, and "iPhones" wider than any real iPhone.
+export function looksAutomated(signals: BrowserSignals) {
+  const agent = signals.userAgent || "";
+  if (signals.webdriver === true) return true;
+  if (
+    /headless|bot\b|crawl|spider|lighthouse|pagespeed|ptst|playwright|puppeteer|selenium|phantomjs|preview/i.test(
+      agent,
+    )
+  )
+    return true;
+  const width = signals.screenWidth;
+  const height = signals.screenHeight;
+  if (!width || !height) return false;
+  if (width === 800 && height === 600) return true;
+  // iOS reports portrait points; the widest iPhone is 440.
+  if (/iPhone|iPod/.test(agent) && Math.min(width, height) > 440) return true;
+  return false;
+}
+function browserSignals(): BrowserSignals {
+  const nav = typeof navigator === "undefined" ? undefined : navigator;
+  const display = typeof screen === "undefined" ? undefined : screen;
+  return {
+    userAgent: nav?.userAgent,
+    webdriver: nav?.webdriver,
+    screenWidth: display?.width,
+    screenHeight: display?.height,
+  };
+}
 export function analyticsExcluded() {
   if (typeof window === "undefined") return true;
+  if (looksAutomated(browserSignals())) return true;
   if (
     !["whatsbitcoinsprice.com", "www.whatsbitcoinsprice.com"].includes(
       location.hostname,

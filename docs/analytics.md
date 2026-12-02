@@ -25,6 +25,7 @@ Use user/session-scoped funnels in GA Explore, not division of independent event
 ## Data hygiene
 
 - Production domain only; localhost and Netlify previews do not track.
+- Scripted browsers do not track (`looksAutomated` in `src/services/analytics.ts`): automation flags, crawler user agents, 800x600 screens, and iPhone user agents on screens wider than any iPhone. The Oct 3–6 and Dec 1, 2026 "spikes" were this traffic (multi-country arrivals in the same minute, 480x720 "iPhones", 1920x1080 Mac Chrome with no city, identical click paths). Automation that hides these signals still gets through, so check screen resolution and minute-level arrival before trusting a spike.
 - Visit https://whatsbitcoinsprice.com/?analytics=off on each owner/test browser to persistently opt out; ?analytics=on restores it. This cannot remove yesterday's traffic.
 - Page views are explicit on pathname changes. GA Enhanced Measurement history-based pageviews must be off to avoid duplicates. Site search and automatic form interactions are off. Normal scroll/outbound measurement remains on.
 - No email, BTC amount, budget, goal text, private preference token, URL query or fragment in custom events. Event parameters are allowlisted. Newsletter management routes disable GA.

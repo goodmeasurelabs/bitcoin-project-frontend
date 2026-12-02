@@ -3,7 +3,10 @@ import PriceDisplay from "../directory/PriceDisplay";
 import { getMarketData } from "../../services/utils";
 
 export const metadata = {
-  title: "Bitcoin price and 30-day chart · Bitcoin in real life",
+  title: "Bitcoin price chart: live rate and last 30 days · What's Bitcoin's Price?",
+  description:
+    "Bitcoin's live price in your currency, with the last 30 daily closes charted.",
+  alternates: { canonical: "/price" },
 };
 
 // Refresh server-rendered prices rather than freezing them at deployment time.
